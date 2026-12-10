@@ -9,6 +9,7 @@ A local smoke test on Node 22 and a MongoDB replica set exercised signup, login,
 - The checkout includes `.env.example`. Create a local `.env` with a real session secret and a MongoDB connection. Registration and deletion use transactions, which require a replica set. A single-node replica set is sufficient for local development.
 - `npm run db:local` starts or reuses the local single-node replica set. Set `MONGOD_PATH` if `mongod` is installed outside your PATH.
 - `npm run dev` starts the API and the React app. You can still exercise the API independently with `npm run dev:api`.
+- With local MongoDB running, `npm run seed` creates a demo organizer and a published event at `/e/fieldnote-demo-workshop`. Save the generated password printed on the first run. Running the seed again preserves the organizer and event.
 
 ## Try the organizer and attendee flow
 
@@ -90,3 +91,14 @@ When updating via `PUT /api/events/:id`, send the complete event payload with th
 2. Copy `.env.example` to `.env`, replace the placeholder `SESSION_SECRET` with a random string of at least 32 characters, and set `MONGODB_URI` to a running MongoDB replica set. The example expects port `27018` and replica set `rs0`.
 3. Run `npm run dev:api` from the repo root. Once Express starts, open `http://127.0.0.1:4000/api/health` and look for `{"ok":true}`.
 4. In an API client, sign up and keep the cookie from the response for organizer requests. Create an event, publish it, load it by slug, register an attendee, then fetch the participant list and CSV using the organizer cookie. Leave SMTP unset to inspect the confirmation in `.local/mail/`.
+
+## Run the backend tests
+
+Run `npm test` for the registration rules and custom answer validation. To also run the HTTP and MongoDB integration test, start the local replica set and set `FIELDNOTE_TEST_MONGODB_URI` in your terminal. For example, in PowerShell:
+
+```powershell
+$env:FIELDNOTE_TEST_MONGODB_URI = 'mongodb://127.0.0.1:27018/?replicaSet=rs0'
+npm test
+```
+
+The integration test creates and removes its own uniquely named database. It covers organizer access, publish and registration status changes, two attendees competing for the last ticket, CSV export, and event deletion.

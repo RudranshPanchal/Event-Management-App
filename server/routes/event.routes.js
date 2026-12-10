@@ -7,7 +7,7 @@ import { requireOrganization } from '../middleware/session.js';
 
 export const eventRoutes = Router();
 
-eventRoutes.use(requireOrganization);
+eventRoutes.use(['/dashboard', '/event-options', '/events'], requireOrganization);
 eventRoutes.get('/dashboard', getDashboard);
 eventRoutes.get('/event-options', getRegistrationOptions);
 eventRoutes.get('/events', listEvents);
