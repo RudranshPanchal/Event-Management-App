@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { api } from './api.js';
 import { ErrorMessage } from './components/feedback.jsx';
 import { AuthPage } from './pages/auth.jsx';
+import { DashboardPage } from './pages/dashboard.jsx';
 import { EditEventPage, NewEventPage } from './pages/event-editor.jsx';
 import { EventsPage } from './pages/events.jsx';
 import { ParticipantsPage } from './pages/participants.jsx';
@@ -58,7 +59,8 @@ function App() {
             <nav aria-label="Organizer">
               {organization ? (
                 <>
-                  <Link to="/events">Your events</Link>
+                  <NavLink to="/dashboard">Dashboard</NavLink>
+                  <NavLink to="/events">Your events</NavLink>
                   <button className="secondary" type="button" onClick={logout} disabled={signingOut}>Sign out</button>
                 </>
               ) : <Link to="/login">Organizer sign in</Link>}
@@ -69,9 +71,10 @@ function App() {
       <main>
         <ErrorMessage error={logoutError} />
         <Routes>
-          <Route path="/" element={<Navigate to="/events" replace />} />
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="/login" element={loading ? <p role="status">Loading…</p> : <AuthPage key="login" {...authProps} />} />
           <Route path="/signup" element={loading ? <p role="status">Loading…</p> : <AuthPage key="signup" {...authProps} signup />} />
+          <Route path="/dashboard" element={organizerPage(<DashboardPage />)} />
           <Route path="/events" element={organizerPage(<EventsPage />)} />
           <Route path="/events/new" element={organizerPage(<NewEventPage organization={organization} />)} />
           <Route path="/events/:id" element={organizerPage(<EditEventPage organization={organization} />)} />

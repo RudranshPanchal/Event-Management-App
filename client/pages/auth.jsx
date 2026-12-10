@@ -1,13 +1,12 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { ErrorMessage } from '../components/feedback.jsx';
 
 export function AuthPage({ signup = false, organization, onSignIn }) {
-  const navigate = useNavigate();
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
-  if (organization) return <Navigate to="/events" replace />;
+  if (organization) return <Navigate to="/dashboard" replace />;
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -16,7 +15,6 @@ export function AuthPage({ signup = false, organization, onSignIn }) {
     const body = Object.fromEntries(new FormData(event.currentTarget));
     try {
       onSignIn(await api(signup ? '/auth/signup' : '/auth/login', { method: 'POST', body }));
-      navigate('/events', { replace: true });
     } catch (failure) {
       setError(failure);
     } finally {

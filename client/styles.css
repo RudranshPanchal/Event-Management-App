@@ -20,6 +20,7 @@ h2 { font-size: 1.55rem; font-weight: 500; }
 .site-header-inner { max-width: 72rem; padding: .9rem 1.25rem; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
 .brand { font: 1.35rem Georgia, serif; text-decoration: none; }
 .site-header nav { display: flex; align-items: center; flex-wrap: wrap; gap: .85rem; }
+.site-header nav [aria-current="page"] { font-weight: 700; text-decoration-thickness: 2px; }
 main { max-width: 72rem; margin: auto; padding: clamp(1.75rem, 5vw, 4rem) 1.25rem; }
 .panel { background: #fff; padding: clamp(1.15rem, 3vw, 2rem); border-radius: .75rem; border: 1px solid var(--line); }
 .auth-panel { max-width: 29rem; margin-inline: auto; }
@@ -36,6 +37,16 @@ main { max-width: 72rem; margin: auto; padding: clamp(1.75rem, 5vw, 4rem) 1.25re
 .event-card h2 a { text-decoration: none; }
 .event-card h2 a:hover { text-decoration: underline; }
 .status { color: var(--muted); font-size: .88rem; text-transform: capitalize; }
+.dashboard-totals { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1rem; margin: 0 0 1rem; }
+.dashboard-totals dd { margin-top: .4rem; font: 2.15rem/1.2 Georgia, serif; color: var(--accent); }
+.dashboard-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1rem; }
+.dashboard-section { display: grid; gap: .9rem; overflow-wrap: anywhere; }
+.dashboard-list { list-style: none; margin: 0; padding: 0; }
+.dashboard-list li { display: grid; gap: .25rem; padding: .8rem 0; border-top: 1px solid var(--line); }
+.dashboard-list h3 { font-size: 1rem; margin: 0; }
+.dashboard-row-title { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .5rem; }
+.dashboard-list time, .dashboard-detail { font-size: .9rem; }
+.dashboard-list time { color: var(--muted); }
 
 form { display: grid; gap: 1rem; }
 label { display: grid; gap: .3rem; font-weight: 600; }
@@ -80,6 +91,6 @@ table { border-collapse: collapse; width: 100%; text-align: left; }
 td, th { padding: .65rem .5rem; border-bottom: 1px solid var(--line); }
 .pagination { margin-top: 1rem; }
 @media (max-width: 42rem) {
-  .form-grid, .public-event { grid-template-columns: 1fr; }
+  .form-grid, .public-event, .dashboard-columns { grid-template-columns: 1fr; }
   .table-wrap { padding-inline: .65rem; }
 }
