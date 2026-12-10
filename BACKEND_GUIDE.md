@@ -7,8 +7,18 @@ The source contains the core API for organizer accounts, event publishing, publi
 A local smoke test on Node 22 and a MongoDB replica set exercised signup, login, uploads, event editing and publishing, public registration, capacity limits, email previews, participant search and CSV export, and event deletion. Live SMTP delivery still needs verification with configured credentials.
 
 - The checkout includes `.env.example`. Create a local `.env` with a real session secret and a MongoDB connection. Registration and deletion use transactions, which require a replica set. A single-node replica set is sufficient for local development.
-- `package.json` declares `db:local` and `seed`. Their entry points, `scripts/local-mongo.js` and `scripts/seed.js`, still need to be written.
-- `index.html` points to `client/main.jsx`. The React entry point is pending. You can exercise the API independently.
+- `npm run db:local` starts or reuses the local single-node replica set. Set `MONGOD_PATH` if `mongod` is installed outside your PATH.
+- `npm run dev` starts the API and the React app. You can still exercise the API independently with `npm run dev:api`.
+
+## Try the organizer and attendee flow
+
+1. Install dependencies with `npm ci` if needed. Copy `.env.example` to `.env` and set a random `SESSION_SECRET` of at least 32 characters.
+2. Run `npm run db:local` and wait for the ready message. The command uses `.local/mongo` and listens on port `27018`. Keep that terminal open if it launched MongoDB.
+3. In a second terminal, run `npm run dev`. Open the Vite URL, usually `http://localhost:5173`, and create an organizer account.
+4. Create a draft event with registration open at the current time. Add ticket categories with individual quantities and custom questions for attendees. For a dropdown, radio, or checkbox question, enter one choice per line.
+5. Publish the event and open its public link. Register as an attendee, then open the event's participant list in the organizer area. You can look up the attendee and download the CSV there.
+
+The React signup form lives in [auth.jsx](client/pages/auth.jsx). It calls [api.js](client/api.js), which sends the signup request through Vite's `/api` proxy to Express. On success, Express sets the session cookie and returns the organizer profile. React stores the profile for rendering, and the browser sends the cookie with later same-origin requests.
 
 ## Read the code in this order
 
@@ -22,7 +32,8 @@ A local smoke test on Node 22 and a MongoDB replica set exercised signup, login,
 | [server/models/](server/models/) | Contains one Mongoose model per file. Look for `ref`, `unique`, and `schema.index` to see relationships and indexes. |
 | [server/validators/](server/validators/) | Contains the Zod request schemas. Read `event.validator.js` for the event payload and `registration.validator.js` for the custom answer rules. |
 | [server/middleware/](server/middleware/) | Contains organizer session checks, rate limiting, and HTTP error handling. |
-| [shared/event.js](shared/event.js) | Holds the shared field and section types and the rules for when registration is open. |
+| [server/domain/event.js](server/domain/event.js) | Defines event options and the rules for when registration is open. The React editor requests the registration options through the API. |
+| [server/scripts/](server/scripts/) | Contains the development commands launched by the root `package.json`, including the MongoDB replica-set setup. |
 
 For a concrete example, follow `POST /api/public/events/:slug/registrations` from [app.js](server/app.js) to [public-event.routes.js](server/routes/public-event.routes.js), [public-event.controller.js](server/controllers/public-event.controller.js), and [registration.service.js](server/services/registration.service.js). The service writes through the Event and Registration models.
 
@@ -63,6 +74,7 @@ When updating via `PUT /api/events/:id`, send the complete event payload with th
 | `GET /api/health` | Checks that the API is responding. |
 | `POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` | Manages the organizer session and reads the current profile. |
 | `GET /api/dashboard` | Returns organizer totals, upcoming and past events, and recent registrations. |
+| `GET /api/event-options` | Returns supported registration question types and editor limits to the signed-in organizer. |
 | `GET /api/events`, `POST /api/events` | Lists the organizer's events or creates a draft. |
 | `GET /api/events/:id`, `PUT /api/events/:id`, `DELETE /api/events/:id` | Reads, updates, or deletes an owned event. Deletion removes its registrations in the same transaction. |
 | `PATCH /api/events/:id/status` | Accepts `publish`, `unpublish`, `close`, `reopen`, or `cancel` in the `action` field. |
@@ -78,7 +90,3 @@ When updating via `PUT /api/events/:id`, send the complete event payload with th
 2. Copy `.env.example` to `.env`, replace the placeholder `SESSION_SECRET` with a random string of at least 32 characters, and set `MONGODB_URI` to a running MongoDB replica set. The example expects port `27018` and replica set `rs0`.
 3. Run `npm run dev:api` from the repo root. Once Express starts, open `http://127.0.0.1:4000/api/health` and look for `{"ok":true}`.
 4. In an API client, sign up and keep the cookie from the response for organizer requests. Create an event, publish it, load it by slug, register an attendee, then fetch the participant list and CSV using the organizer cookie. Leave SMTP unset to inspect the confirmation in `.local/mail/`.
-
-## Git status when this guide was written
-
-The project is already a local Git repository on `main`. Its initial commit is `86a5f7a` (`Set up MERN application and development tooling`). The `server/` and `shared/` source files were untracked. There was no configured remote. The local history identifies the initial commit author and committer, but it does not establish who ran `git init` or whether a hosted copy exists elsewhere.

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { choiceTypes, fieldTypes, fonts, layouts, sectionTypes } from '../../shared/event.js';
+import { choiceTypes, fieldTypes, fonts, layouts, registrationLimits, sectionTypes } from '../domain/event.js';
 import { image, optionalText, text } from './fields.js';
 
 const id = z.uuid();
@@ -18,7 +18,7 @@ const fieldSchema = z.object({
   label: text(100),
   type: z.enum(Object.keys(fieldTypes)),
   required: z.boolean(),
-  options: z.array(text(100)).max(30).default([]),
+  options: z.array(text(100)).max(registrationLimits.choices).default([]),
 }).refine(
   ({ type, options }) => !choiceTypes.includes(type) || (options.length >= 2 && new Set(options).size === options.length),
   { path: ['options'], message: 'Provide at least two distinct options.' },
@@ -49,8 +49,8 @@ export const eventSchema = z.object({
     banner: image,
     sections: z.array(sectionSchema).max(24).refine(uniqueIds, 'Section IDs must be unique.'),
   }),
-  fields: z.array(fieldSchema).max(40).refine(uniqueIds, 'Field IDs must be unique.'),
-  tickets: z.array(ticketSchema).min(1).max(20).refine(uniqueIds, 'Ticket IDs must be unique.'),
+  fields: z.array(fieldSchema).max(registrationLimits.questions).refine(uniqueIds, 'Field IDs must be unique.'),
+  tickets: z.array(ticketSchema).min(1).max(registrationLimits.ticketCategories).refine(uniqueIds, 'Ticket IDs must be unique.'),
   limit: z.number().int().min(1).max(1000000),
   registrationStart: dateTime,
   registrationEnd: dateTime,

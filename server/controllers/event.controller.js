@@ -1,9 +1,14 @@
 import mongoose from 'mongoose';
+import { choiceTypes, fieldTypes, registrationLimits } from '../domain/event.js';
 import { Event } from '../models/event.model.js';
 import { Registration } from '../models/registration.model.js';
 import { createEvent, findOwnedEvent } from '../services/event.service.js';
 import { HttpError, parse } from '../utils/http.js';
 import { eventActionSchema, eventSchema } from '../validators/event.validator.js';
+
+export function getRegistrationOptions(req, res) {
+  res.json({ choiceTypes, fieldTypes, limits: registrationLimits });
+}
 
 export async function getDashboard(req, res) {
   const organization = req.organization._id;

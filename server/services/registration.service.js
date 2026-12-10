@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import mongoose from 'mongoose';
-import { registrationAvailability } from '../../shared/event.js';
+import { registrationAvailability } from '../domain/event.js';
 import { Event } from '../models/event.model.js';
 import { Registration } from '../models/registration.model.js';
 import { HttpError } from '../utils/http.js';

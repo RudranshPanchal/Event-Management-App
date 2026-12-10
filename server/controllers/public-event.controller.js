@@ -1,4 +1,4 @@
-import { registrationAvailability } from '../../shared/event.js';
+import { registrationAvailability } from '../domain/event.js';
 import { Event } from '../models/event.model.js';
 import { sendConfirmation } from '../services/mail.service.js';
 import { createRegistration } from '../services/registration.service.js';

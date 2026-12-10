@@ -21,6 +21,7 @@ export const fieldTypes = {
 };
 
 export const choiceTypes = ['select', 'radio', 'checkbox'];
+export const registrationLimits = { ticketCategories: 20, questions: 40, choices: 30 };
 export const fonts = { sans: 'Sans serif', serif: 'Serif', mono: 'Monospace' };
 export const layouts = { editorial: 'Editorial', centered: 'Centered' };
 
