@@ -28,6 +28,9 @@ main { max-width: 72rem; margin: auto; padding: clamp(1.75rem, 5vw, 4rem) 1.25re
 .page-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
 .back-link { display: inline-block; margin-bottom: 1rem; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.event-lifecycle { display: grid; gap: .5rem; margin-bottom: 1rem; }
+.event-lifecycle .actions { margin-top: .3rem; }
+.notice + .event-lifecycle { margin-top: 1rem; }
 .card-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
 .event-card { display: grid; align-content: start; gap: .6rem; overflow-wrap: anywhere; }
 .event-card h2 a { text-decoration: none; }
@@ -55,6 +58,7 @@ button, .button {
 }
 button:hover:enabled, .button:hover { background: #10463a; }
 .secondary, .secondary:hover:enabled, .button.secondary:hover { color: var(--accent); background: #fff; border-color: #a9b6ac; }
+.danger, .danger:hover:enabled { color: #831c24; border-color: #d6a5a4; }
 button:disabled { opacity: .55; cursor: default; }
 .notice { padding: .75rem 1rem; border-radius: .4rem; background: #eeeede; overflow-wrap: anywhere; }
 .page-heading + .notice, .notice + .notice { margin-bottom: 1rem; }

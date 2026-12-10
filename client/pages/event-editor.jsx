@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api.js';
+import { EventLifecycle } from '../components/event-lifecycle.jsx';
 import { ErrorMessage, ResourceFeedback } from '../components/feedback.jsx';
 import { QuestionEditor, TicketEditor } from '../components/registration-editor.jsx';
 import { useResource } from '../use-resource.js';
@@ -47,6 +48,14 @@ function EventForm({ organization, initialEvent, registrationOptions }) {
     }
   }
 
+  function applySavedEvent(saved, message) {
+    setEvent(saved);
+    setTickets(saved.tickets);
+    setQuestions(saved.fields.map(questionDraft));
+    setDirty(false);
+    setNotice(message);
+  }
+
   function save(formEvent) {
     formEvent.preventDefault();
     const form = Object.fromEntries(new FormData(formEvent.currentTarget));
@@ -75,22 +84,17 @@ function EventForm({ organization, initialEvent, registrationOptions }) {
         },
       });
       if (event) {
-        setEvent(saved);
-        setTickets(saved.tickets);
-        setQuestions(saved.fields.map(questionDraft));
-        setDirty(false);
-        setNotice('Changes saved.');
+        applySavedEvent(saved, 'Changes saved.');
       } else {
         navigate(`/events/${saved._id}`, { replace: true });
       }
     });
   }
 
-  function publish() {
+  function changeStatus(action, message) {
     return run(async () => {
-      const saved = await api(`/events/${event._id}/status`, { method: 'PATCH', body: { action: 'publish' } });
-      setEvent(saved);
-      setNotice('Event published.');
+      const saved = await api(`/events/${event._id}/status`, { method: 'PATCH', body: { action } });
+      applySavedEvent(saved, message);
     });
   }
 
@@ -98,19 +102,19 @@ function EventForm({ organization, initialEvent, registrationOptions }) {
     <section>
       <Link className="back-link" to="/events">← Your events</Link>
       <div className="page-heading">
-        <div><h1>{event ? 'Edit event' : 'Create event'}</h1>{event && <p className="status">{event.status}</p>}</div>
+        <h1>{event?.status === 'cancelled' ? 'Cancelled event' : event ? 'Edit event' : 'Create event'}</h1>
         {event && (
           <div className="actions">
             <Link className="button secondary" to={`/events/${event._id}/participants`}>Participants</Link>
-            {event.status === 'draft' && <button disabled={busy || dirty} onClick={publish}>Publish event</button>}
-            {event.status === 'published' && <Link className="button" to={`/e/${event.slug}`}>View public event</Link>}
+            {(event.status === 'published' || event.publiclyCancelled) &&
+              <Link className="button" to={`/e/${event.slug}`}>View public event</Link>}
           </div>
         )}
       </div>
       <ErrorMessage error={error} />
       {notice && <p className="notice success" role="status">{notice}</p>}
-      {event?.status === 'draft' && dirty && <p className="notice">Save changes before publishing.</p>}
-      <form className="panel editor" onSubmit={save} onChange={() => setDirty(true)}>
+      {event && <EventLifecycle event={event} busy={busy} dirty={dirty} onAction={changeStatus} />}
+      <form key={event?.revision} className="panel editor" onSubmit={save} onChange={() => setDirty(true)}>
         <fieldset disabled={editingDisabled}>
           <legend>Event details</legend>
           <div className="form-grid">
